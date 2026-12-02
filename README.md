@@ -1,4 +1,4 @@
-# size-workers-action
+# worker-count-action
 
 A GitHub Action that picks how many parallel test workers a job should run from
 **both** the runner's CPU cores **and** its memory.
@@ -31,7 +31,7 @@ Pin the action to a full commit SHA (see [Pinning](#pinning)). In the examples,
 
 ```yaml
 - id: workers
-  uses: buildoutinc/size-workers-action@<sha> # v1.0.0
+  uses: buildoutinc/worker-count-action@<sha> # v1.0.0
   with:
     memory-per-worker: 1Gi
     reserved-memory: 2Gi
@@ -62,7 +62,7 @@ jobs:
       - uses: actions/checkout@<sha> # vX.Y.Z
 
       - id: workers
-        uses: buildoutinc/size-workers-action@<sha> # v1.0.0
+        uses: buildoutinc/worker-count-action@<sha> # v1.0.0
         with:
           cpu-per-worker: "1"
           memory-per-worker: 3Gi
@@ -79,7 +79,7 @@ jobs:
 
 ```yaml
 - id: workers
-  uses: buildoutinc/size-workers-action@<sha> # v1.0.0
+  uses: buildoutinc/worker-count-action@<sha> # v1.0.0
   with:
     cpu-per-worker: "2"
     memory-per-worker: 8Gi
@@ -184,7 +184,7 @@ Pin this action, like any third-party action, to a full 40-character commit SHA
 with the version in a comment:
 
 ```yaml
-uses: buildoutinc/size-workers-action@<40-char-sha> # v1.0.0
+uses: buildoutinc/worker-count-action@<40-char-sha> # v1.0.0
 ```
 
 Tags can be moved; a SHA cannot. Dependabot and Renovate both update SHA pins and
