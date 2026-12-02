@@ -1,0 +1,21 @@
+README.md
+  s_e0a8bd7a7de89d::t_93976f37db0b78 1-209
+LICENSE
+  s_e0a8bd7a7de89d::t_ad28b06311b15a 1-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c78622ebe87c832907e6c12469f930ed5b03c998",
+  "prompts": {},
+  "sessions": {
+    "s_e0a8bd7a7de89d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "67d2c921-6250-4e8e-9da8-6b4ac102fa57",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Shane Mook <shane.mook@gmail.com>"
+    }
+  }
+}
