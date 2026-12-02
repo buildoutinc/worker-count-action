@@ -1,0 +1,28 @@
+action.yml
+  s_e0a8bd7a7de89d::t_74c89d09849d4c 1-64
+size-workers.sh
+  s_e0a8bd7a7de89d::t_92f1ee50105d20 1-302
+test/size-workers.test.sh
+  s_e0a8bd7a7de89d::t_cf8ab55962ceea 1-409
+  s_e0a8bd7a7de89d::t_bcbfb8cd24b893 410-415
+.gitattributes
+  s_e0a8bd7a7de89d::t_76e674f2b3f370 1-2
+.gitignore
+  s_e0a8bd7a7de89d::t_53e128503bea55 1-4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a3332d6d5e80300bfacf3667004ef67dfdd2985b",
+  "prompts": {},
+  "sessions": {
+    "s_e0a8bd7a7de89d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "67d2c921-6250-4e8e-9da8-6b4ac102fa57",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Shane Mook <shane.mook@gmail.com>"
+    }
+  }
+}
