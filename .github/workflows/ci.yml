@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-test:
+    name: shellcheck + unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # shellcheck is preinstalled on ubuntu-latest.
+      - name: shellcheck
+        run: |
+          shellcheck --version
+          shellcheck size-workers.sh test/size-workers.test.sh
+
+      - name: Unit tests
+        run: bash test/size-workers.test.sh
+
+  action:
+    name: action on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The README promises bash 3.2 compatibility; macOS ships it as /bin/bash.
+      - name: Unit tests under /bin/bash 3.2
+        if: runner.os == 'macOS'
+        run: /bin/bash test/size-workers.test.sh
+
+      - name: Run action with defaults
+        id: defaults
+        uses: ./
+
+      - name: Run action with a memory bound
+        id: bounded
+        uses: ./
+        with:
+          cpu-per-worker: "0.5"
+          memory-per-worker: 1Gi
+          reserved-memory: 512Mi
+          max-workers: "64"
+
+      - name: Check outputs
+        shell: bash
+        env:
+          DEFAULTS_COUNT: ${{ steps.defaults.outputs.count }}
+          DEFAULTS_CORES: ${{ steps.defaults.outputs.cores }}
+          DEFAULTS_MEMORY: ${{ steps.defaults.outputs.memory-mib }}
+          DEFAULTS_LIMITED_BY: ${{ steps.defaults.outputs.limited-by }}
+          DEFAULTS_REASON: ${{ steps.defaults.outputs.reason }}
+          BOUNDED_COUNT: ${{ steps.bounded.outputs.count }}
+          BOUNDED_CORES: ${{ steps.bounded.outputs.cores }}
+          BOUNDED_MEMORY: ${{ steps.bounded.outputs.memory-mib }}
+          BOUNDED_LIMITED_BY: ${{ steps.bounded.outputs.limited-by }}
+          BOUNDED_REASON: ${{ steps.bounded.outputs.reason }}
+        run: |
+          set -euo pipefail
+          status=0
+          for name in DEFAULTS BOUNDED; do
+            for field in COUNT CORES MEMORY LIMITED_BY REASON; do
+              var="${name}_${field}"
+              value="${!var}"
+              echo "$var=$value"
+              if [ -z "$value" ]; then
+                echo "::error::$var is empty"
+                status=1
+              fi
+            done
+            count_var="${name}_COUNT"
+            count="${!count_var}"
+            if ! [[ $count =~ ^[0-9]+$ ]] || [ "$count" -lt 1 ]; then
+              echo "::error::$count_var must be an integer >= 1, got '$count'"
+              status=1
+            fi
+          done
+          if [ "$DEFAULTS_LIMITED_BY" != "cpu" ] || [ "$DEFAULTS_COUNT" != "$DEFAULTS_CORES" ]; then
+            echo "::error::defaults should give one worker per core"
+            status=1
+          fi
+          exit "$status"
