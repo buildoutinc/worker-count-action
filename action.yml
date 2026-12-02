@@ -1,0 +1,64 @@
+name: Size Workers by CPU and Memory
+description: Pick a parallel test worker count from the runner's CPU cores and memory, cgroup-aware, with reservations for service containers.
+author: Buildout
+branding:
+  icon: cpu
+  color: blue
+
+inputs:
+  cpu-per-worker:
+    description: Cores each worker needs. Decimals allowed ("0.5" = 2 workers per core, "2" = one worker per 2 cores). Must be greater than 0.
+    required: false
+    default: "1"
+  memory-per-worker:
+    description: Memory each worker needs, e.g. "512Mi", "8Gi", "2048". Units Mi/MiB/M/MB/Gi/GiB/G/GB are all binary (MiB/GiB); a bare number is MiB. "0" disables the memory bound.
+    required: false
+    default: "0"
+  reserved-cpu:
+    description: Cores to keep free for other processes (MySQL, Elasticsearch, Redis service containers, the runner itself). Decimals allowed.
+    required: false
+    default: "0"
+  reserved-memory:
+    description: Memory to keep free for other processes, in the same units as memory-per-worker.
+    required: false
+    default: "0"
+  min-workers:
+    description: Lower bound on the worker count (at least 1).
+    required: false
+    default: "1"
+  max-workers:
+    description: Upper bound on the worker count. "0" means no cap.
+    required: false
+    default: "0"
+
+outputs:
+  count:
+    description: Number of workers to run.
+    value: ${{ steps.size.outputs.count }}
+  cores:
+    description: Detected CPU cores (cgroup quota applied on Linux).
+    value: ${{ steps.size.outputs.cores }}
+  memory-mib:
+    description: Detected memory in MiB (cgroup limit applied on Linux).
+    value: ${{ steps.size.outputs.memory-mib }}
+  limited-by:
+    description: What decided the count - cpu, memory, max-workers or min-workers.
+    value: ${{ steps.size.outputs.limited-by }}
+  reason:
+    description: One human-readable line explaining the calculation.
+    value: ${{ steps.size.outputs.reason }}
+
+runs:
+  using: composite
+  steps:
+    - id: size
+      shell: bash
+      # Inputs travel via env, never interpolated into the script body.
+      env:
+        INPUT_CPU_PER_WORKER: ${{ inputs.cpu-per-worker }}
+        INPUT_MEMORY_PER_WORKER: ${{ inputs.memory-per-worker }}
+        INPUT_RESERVED_CPU: ${{ inputs.reserved-cpu }}
+        INPUT_RESERVED_MEMORY: ${{ inputs.reserved-memory }}
+        INPUT_MIN_WORKERS: ${{ inputs.min-workers }}
+        INPUT_MAX_WORKERS: ${{ inputs.max-workers }}
+      run: bash "$GITHUB_ACTION_PATH/size-workers.sh"

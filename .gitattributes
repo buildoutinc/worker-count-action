@@ -1,0 +1,2 @@
+# Keep shell scripts LF on Windows checkouts so Git Bash can run them.
+* text=auto eol=lf
